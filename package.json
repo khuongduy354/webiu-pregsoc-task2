@@ -1,0 +1,30 @@
+{
+    "name": "github-repo-intelligence-analyzer",
+    "version": "1.0.0",
+    "description": "Analyze GitHub repositories for activity, complexity, and learning difficulty.",
+    "main": "dist/server.js",
+    "type": "commonjs",
+    "scripts": {
+        "dev": "tsx src/server.ts",
+        "build": "tsc -p tsconfig.json",
+        "test": "vitest run",
+        "build:pages": "npm run example && rm -rf site && mkdir -p site/sample_outputs && cp public/index.html site/index.html && cp sample_outputs/example-report.json site/sample_outputs/example-report.json",
+        "start": "node dist/server.js",
+        "analyze": "tsx src/cli.ts",
+        "example": "tsx src/example.ts"
+    },
+    "engines": {
+        "node": ">=18"
+    },
+    "dependencies": {
+        "dotenv": "^16.4.7",
+        "express": "^4.21.2"
+    },
+    "devDependencies": {
+        "@types/express": "^4.17.21",
+        "@types/node": "^22.14.1",
+        "tsx": "^4.19.3",
+        "typescript": "^5.8.2",
+        "vitest": "^3.0.8"
+    }
+}

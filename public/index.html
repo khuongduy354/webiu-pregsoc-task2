@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GitHub Repository Intelligence Analyzer</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 24px;
+        color: #111827;
+        background: #f9fafb;
+      }
+      .container {
+        max-width: 960px;
+        margin: 0 auto;
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 20px;
+      }
+      textarea {
+        width: 100%;
+        min-height: 140px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        padding: 10px;
+        font-family: monospace;
+      }
+      button {
+        margin-top: 12px;
+        padding: 10px 14px;
+        border: 0;
+        border-radius: 8px;
+        background: #111827;
+        color: white;
+        cursor: pointer;
+      }
+      pre {
+        margin-top: 16px;
+        background: #0f172a;
+        color: #e2e8f0;
+        padding: 14px;
+        border-radius: 8px;
+        overflow-x: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>GitHub Repository Intelligence Analyzer</h1>
+      <p>Enter one GitHub URL per line.</p>
+      <p id="modeNote"></p>
+      <textarea id="urls">
+https://github.com/expressjs/express
+https://github.com/pallets/flask
+https://github.com/tiangolo/fastapi
+https://github.com/nestjs/nest
+https://github.com/remix-run/react-router</textarea
+      >
+      <br />
+      <button id="analyzeBtn">Analyze Repositories</button>
+      <button id="sampleBtn">Load Sample Report</button>
+      <pre id="output">Waiting for input...</pre>
+    </div>
+
+    <script>
+      const button = document.getElementById("analyzeBtn");
+      const sampleButton = document.getElementById("sampleBtn");
+      const textarea = document.getElementById("urls");
+      const output = document.getElementById("output");
+      const modeNote = document.getElementById("modeNote");
+
+      const onPages = window.location.hostname.endsWith("github.io");
+      modeNote.textContent = onPages
+        ? "GitHub Pages mode: live analysis API is unavailable here. Use 'Load Sample Report', or run locally for live analysis."
+        : "Local mode: live analysis uses /api/analyze.";
+
+      async function loadSampleReport() {
+        const response = await fetch("./sample_outputs/example-report.json");
+        if (!response.ok) {
+          throw new Error("Sample report not found.");
+        }
+        const data = await response.json();
+        output.textContent = JSON.stringify(data, null, 2);
+      }
+
+      sampleButton.addEventListener("click", async () => {
+        output.textContent = "Loading sample report...";
+        try {
+          await loadSampleReport();
+        } catch (err) {
+          output.textContent = err instanceof Error ? err.message : String(err);
+        }
+      });
+
+      button.addEventListener("click", async () => {
+        const urls = textarea.value
+          .split("\n")
+          .map((line) => line.trim())
+          .filter(Boolean);
+
+        output.textContent = "Running analysis...";
+
+        try {
+          const response = await fetch("/api/analyze", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ urls }),
+          });
+
+          if (!response.ok) {
+            throw new Error(`API request failed (${response.status}).`);
+          }
+
+          const data = await response.json();
+          output.textContent = JSON.stringify(data, null, 2);
+        } catch (err) {
+          const message = err instanceof Error ? err.message : String(err);
+          output.textContent = `${message}\n\nTip: In GitHub Pages mode, click 'Load Sample Report'.`;
+        }
+      });
+    </script>
+  </body>
+</html>
